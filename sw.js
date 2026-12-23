@@ -1,5 +1,5 @@
 /* Gemmer Talerstolen på enheden, så den åbner uden internet. Prædikener kommer aldrig herigennem. */
-const NAVN = 'talerstolen-79debebc50a1', FILER = ['./', './manifest.webmanifest', './ikon-180.png', './ikon-512.png'];
+const NAVN = 'talerstolen-59c349223727', FILER = ['./', './manifest.webmanifest', './ikon-180.png', './ikon-512.png'];
 self.addEventListener('install', e => e.waitUntil((async () => {
   const c = await caches.open(NAVN);
   for (const f of FILER) {
