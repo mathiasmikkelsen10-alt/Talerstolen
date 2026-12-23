@@ -2,7 +2,7 @@
 <html lang="da" data-theme="light">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-yShVSlsjakjrm8wuNfsTfCkXzuLAhwcLQsG/N5JBOeE=' 'sha256-8SB8e3cw0BONR/RkmMj8+/Vdz9Cpx2rq+jycHYsKvGA=' 'sha256-ja9gQRRW1HpAeAxmTD11VBDFlX8PZEosHDtXcVkQn4k=' 'sha256-vYiAUXiibHKduMAQeltjDLkA7AcPTYx1KaPkVTCv1B0=' 'sha256-ROxvARAn7nd5E4a2bBSHal/CniC/BDPAfGcm//chK3I=' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; font-src data:; img-src data: 'self'; connect-src 'none'; worker-src 'self'; manifest-src 'self'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-PI9dIqLOrTDfasLKQHYYNKHk/quHZglO8c4z/ZTg00g=' 'sha256-RkB5MCgXfcWzbu6dBIJtlLLYH4IAwhXwTlrYWP4ORns=' 'sha256-8SB8e3cw0BONR/RkmMj8+/Vdz9Cpx2rq+jycHYsKvGA=' 'sha256-KTlOVG1ep5VCUz3vk+4iXhLruabYEs9cAxc8qQUzDj0=' 'sha256-vYiAUXiibHKduMAQeltjDLkA7AcPTYx1KaPkVTCv1B0=' 'sha256-ROxvARAn7nd5E4a2bBSHal/CniC/BDPAfGcm//chK3I=' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; font-src data:; img-src data: 'self'; connect-src 'none'; worker-src 'self'; manifest-src 'self'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -287,10 +287,13 @@ dialog{max-height:calc(100dvh - 2*max(12px,env(safe-area-inset-top),env(safe-are
 @media(max-height:480px) and (min-width:600px){#read{grid-template-rows:56px 1fr 52px}#read .bar{padding:0 16px}#read .foot{padding:0 16px;gap:16px}#edit,#edit.kb{grid-template-rows:54px 50px 1fr}
   #tdlg{width:min(760px,calc(100vw - 2*max(12px,env(safe-area-inset-left))))}.cols{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start}#tdlg .cols h3{display:none}#tdlg>h2{margin:8px 0 12px;font-size:20px}#tdlg .group{padding:14px 12px}.min,.min.wpm{grid-template-columns:repeat(2,44px) 1fr repeat(2,44px);gap:4px}.min button{height:44px;font-size:17px}.min output{font-size:42px}.start{grid-template-columns:96px 1fr}.est,.real{gap:8px}#useest,#usereal{padding:0 12px;font-size:15px}.real input{width:52px}.shut button{min-height:46px;font-size:17px}
   .wrap{padding-top:28px}#empty{padding-top:0;min-height:0}#empty>:first-child{width:64px!important;height:64px!important;border-radius:15px!important;margin-bottom:10px!important}#empty .main{min-height:50px}#empty h1{font-size:26px;margin:0 0 4px}#empty p{margin:0 auto 12px}}
-#edge{position:fixed;top:0;left:0;right:0;height:max(4px,env(safe-area-inset-top));z-index:10;pointer-events:none}
+/* Sidetal og beregnet læsetid */
+.where{display:flex;flex-direction:column;align-items:flex-end;gap:1px;line-height:1.2;white-space:nowrap}.where #page{margin:0}#rt{font-size:13px;color:var(--soft);font-variant-numeric:tabular-nums}#rt:empty{display:none}
+#edge{position:fixed;top:0;left:0;right:0;height:max(12px,env(safe-area-inset-top));z-index:10;pointer-events:none;background-color:var(--home)}@media(max-height:480px){#edge{display:none}}body:has(#edit.kb:not([hidden])) #edge{display:none}
 </style>
+<script>try{const k=JSON.parse(localStorage.getItem('ts.theme'));if(['light','paper','dark'].includes(k)){const d=document.documentElement;d.dataset.theme=k;document.querySelector('meta[name=theme-color]').content=getComputedStyle(d).getPropertyValue('--home').trim();d.style.backgroundColor='var(--home)'}}catch(e){}</script>
 </head>
-<body>
+<body><div id="edge" aria-hidden="true"></div>
 <main id="home" class="screen"><div class="wrap">
   <header class="top"><h1 id="title">Talerstolen</h1><div><button class="quiet round awake"></button><button class="quiet round theme"></button><button class="main pick" id="pick"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4V15M7 10.5L12 15.5L17 10.5M5 20H19"/></svg><span>Hent<span class="word"> prædiken</span></span></button></div></header>
   <input id="file" type="file" accept=".docx,.pdf,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden>
@@ -317,7 +320,7 @@ dialog{max-height:calc(100dvh - 2*max(12px,env(safe-area-inset-top),env(safe-are
   <div class="foot">
     <button class="quiet round" id="prev" aria-label="Forrige side"><svg viewBox="0 0 24 24"><path d="M15 5L8 12L15 19"/></svg></button>
     <div id="track" role="slider" tabindex="0" aria-label="Sted i prædikenen" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="used"></div><div id="dot"></div></div>
-    <span id="page"></span>
+    <div class="where"><span id="page"></span><small id="rt"></small></div>
     <div class="seg way" role="group" aria-label="Bladring"><button id="bypage">Sider</button><button id="byroll">Rul</button></div>
     <button class="quiet round" id="next" aria-label="Næste side"><svg viewBox="0 0 24 24"><path d="M9 5L16 12L9 19"/></svg></button>
   </div>
@@ -547,7 +550,7 @@ function load(s){closePdf();cur=s;leaf=!!(s.scan||s.leaf);try{word=openDoc(s)}ca
   anchor=s.pos||{p:0,o:0};read()}
 /* Tvungne linjeskift midt i en sætning ville stoppe linjen før kanten. Vers og nye sætninger beholder deres linjer. Tegnene tæller det samme */
 const flat=v=>{const t=v.text;if(!t.includes('\n'))return v;let i=0;return{...v,runs:v.runs.map(r=>({...r,s:[...r.s].map(c=>{const at=i;i+=c.length;return c==='\n'&&/^\s*\p{Ll}/u.test(t.slice(at+1))&&/[\p{L},;–-]\s*$/u.test(t.slice(0,at))&&t.slice(0,at).split('\n').pop().length>45?' ':c}).join('')}))}};
-function read(){show('read');if(Date.now()-told>12e3)$('#toast').hidden=true;$('#read').classList.remove('bare');
+function read(){rt();show('read');if(Date.now()-told>12e3)$('#toast').hidden=true;$('#read').classList.remove('bare');
   const P=!!cur.pdf;$('#toedit').hidden=P;$('#mode').hidden=!P||cur.scan;$('#mode').textContent=leaf?'Vis tekst':'Vis sider';R.classList.toggle('leaves',leaf);
   flow.replaceChildren(...leaf?[]:word.view().filter(v=>v.text.trim()).map(flat).map(para));layout();lock()}
 /* Find siden for et sted i teksten */
@@ -748,8 +751,9 @@ setInterval(tick,250);
 
 /* ---------- længde: overskrifter, versnumre og (Pause) tælles ikke med ---------- */
 const count=w=>w.view().filter(v=>v.cls[0]!=='h'&&v.cls!=='cue').reduce((n,v)=>n+(v.runs.map(r=>r.v?' ':r.s).join('').match(/[\p{L}\p{N}][\p{L}\p{N}\p{M}.,:'’\-\u2011]*/gu)||[]).length,0);
-const wpm=()=>+pref('wpm')||wpm.v||120,setW=v=>{wpm.v=Math.max(60,Math.min(250,v));pref('wpm',wpm.v);calc()};
+const wpm=()=>+pref('wpm')||wpm.v||120,setW=v=>{wpm.v=Math.max(60,Math.min(250,v));pref('wpm',wpm.v);calc();rt()};
 const mins=n=>Math.max(1,Math.round(n/wpm()));
+const rt=()=>{const n=cur&&word?count(word):0;$('#rt').textContent=n?'Ca. '+mins(n)+' min.':''};
 const nf=n=>n.toLocaleString('da-DK');
 let words=0;
 function calc(){$('#useest').disabled=!words;if(!words){$('#words').innerHTML='<b>Længden kan ikke beregnes</b>PDF’en er scannet og har ingen tekst';$('#wpm').innerHTML=wpm()+'<small>ord i minuttet</small>';$('#est').textContent='Ukendt';$('#usereal').disabled=true;return}
@@ -931,9 +935,11 @@ theme(pref('theme')||'light');tick();home();
 /* Vis intet, hvis en fremmed side har lagt appen ind i sin egen */
 if(top!==self)document.documentElement.replaceChildren();else (()=>{const home=navigator.standalone===true||matchMedia('(display-mode:standalone)').matches,touch=navigator.maxTouchPoints>1;
 /* Linjen ved kameraet følger den skærm, der vises. Ældre iOS læser theme-color, nyere aflæser farven på det, der ligger fast øverst */
-const edge=document.createElement('div');edge.id='edge';edge.setAttribute('aria-hidden','true');document.body.append(edge);let again;
-const paint=()=>{const s=document.querySelector('.screen:not([hidden]):not(.ghost)')||document.body,c=getComputedStyle(s).backgroundColor,m=document.createElement('meta');m.name='theme-color';m.content=c;
-  document.querySelectorAll('meta[name=theme-color]').forEach(x=>x.remove());document.head.append(m);edge.style.backgroundColor=c;document.documentElement.style.backgroundColor=document.body.style.backgroundColor=c};
+const edge=document.querySelector('#edge'),meta=document.querySelector('meta[name=theme-color]'),hex=c=>'#'+(c.match(/\d+/g)||[]).slice(0,3).map(n=>(+n).toString(16).padStart(2,'0')).join('');let again,turnNo=0;
+/* Et kort skift til en ugyldig værdi og tilbage får nyere iOS til at aflæse farven igen */
+const paint=()=>{const no=++turnNo,s=document.querySelector('.screen:not([hidden]):not(.ghost)')||document.body,c=getComputedStyle(s).backgroundColor,h=hex(c);
+  edge.style.backgroundColor=document.documentElement.style.backgroundColor=document.body.style.backgroundColor=c;meta.content=h;
+  requestAnimationFrame(()=>{if(no!==turnNo)return;meta.content=h+'fe';requestAnimationFrame(()=>{if(no===turnNo)meta.content=h})})};
 const both=()=>{paint();clearTimeout(again);again=setTimeout(paint,480)};paint();const look=new MutationObserver(both);look.observe(document.documentElement,{attributeFilter:['data-theme']});
 document.querySelectorAll('.screen').forEach(s=>look.observe(s,{attributeFilter:['hidden']}));addEventListener('pageshow',both);document.addEventListener('visibilitychange',()=>{if(!document.hidden)both()});
 if(touch&&!home)document.querySelector('#empty p').textContent='Tryk på Del i Safari, og vælg »Føj til hjemmeskærm«. Åbn så Talerstolen fra ikonet, og hent dine prædikener dér.';
