@@ -2,7 +2,7 @@
 <html lang="da" data-theme="light">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-kCmajYNiXR4qEArja50yTnTU2XYemINzG7Fpd7Q9LEk=' 'sha256-8SB8e3cw0BONR/RkmMj8+/Vdz9Cpx2rq+jycHYsKvGA=' 'sha256-2d9yZwKlZ/Shqb7ndd83XdP82u7/FN6ld36/XXDWuRo=' 'sha256-vYiAUXiibHKduMAQeltjDLkA7AcPTYx1KaPkVTCv1B0=' 'sha256-ROxvARAn7nd5E4a2bBSHal/CniC/BDPAfGcm//chK3I=' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; font-src data:; img-src data: 'self'; connect-src 'none'; worker-src 'self'; manifest-src 'self'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-kCmajYNiXR4qEArja50yTnTU2XYemINzG7Fpd7Q9LEk=' 'sha256-8SB8e3cw0BONR/RkmMj8+/Vdz9Cpx2rq+jycHYsKvGA=' 'sha256-gU4RWwK9jQNcJH9WkbZwwKS52faplFlEby8Mdux8Iwk=' 'sha256-vYiAUXiibHKduMAQeltjDLkA7AcPTYx1KaPkVTCv1B0=' 'sha256-ROxvARAn7nd5E4a2bBSHal/CniC/BDPAfGcm//chK3I=' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; font-src data:; img-src data: 'self'; connect-src 'none'; worker-src 'self'; manifest-src 'self'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -219,8 +219,6 @@ dialog{box-shadow:var(--e3)}
 #toast{box-shadow:var(--em),0 16px 40px -10px rgba(20,20,30,.45);animation:up .38s var(--out)}
 @keyframes up{from{opacity:0;transform:translate(-50%,14px)}}
 /* Blødt skift af baggrund */
-::view-transition{pointer-events:none}
-::view-transition-old(root),::view-transition-new(root){animation-duration:.38s}
 @media(prefers-reduced-motion:reduce){#flow,#dot,#used{transition:none}#toast{animation:none}.main:active,.quiet:active,#go:active,.min button:active,.peek:active,.peek:hover{transform:none!important}}
 #ask.three .acts{flex-direction:column-reverse}#ask.three .acts button{flex:none;width:100%}
 #th{outline:0}
@@ -276,6 +274,13 @@ dialog{box-shadow:var(--e3)}
 #tools button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgba(20,20,30,.1),0 3px 8px -2px rgba(20,20,30,.18)}[data-theme=dark] #tools button[aria-pressed=true]{background:#5a5a60}
 #tools button:disabled{opacity:.45;cursor:default}#tools button:focus-visible{outline-offset:-3px}
 @media(max-width:760px){#tools{justify-content:flex-start;overflow-x:auto;scrollbar-width:none;padding:0 12px;gap:8px}#tools .kind button{padding:0 11px;font-size:15px}#tools::after{display:none}}
+/* Læsning: teksten går altid ud til kanten, og kun brødteksten vokser. Overskrifter har fast størrelse */
+#flow .p{white-space:pre-line}
+#flow .h{margin:max(26px,calc(var(--f,32px)*.8)) 0 max(9px,calc(var(--f,32px)*.32))}#flow>.h:first-child{margin-top:0}
+#flow .h1{font-size:36px}#flow .h2{font-size:30px}#flow .cue{font-size:min(.86em,28px)}
+#flow .bible{padding-left:min(1.1em,26px);border-left-width:4px}#flow .li{padding-left:1.25em;text-indent:-1.25em}#flow .li::before{width:1.25em}
+@media(max-width:620px){#flow .h1{font-size:26px}#flow .h2{font-size:23px}}
+.ghost{position:fixed!important;inset:0;z-index:9;pointer-events:none}.ghost,.ghost *{animation:none!important;transition:none!important}
 </style>
 </head>
 <body>
@@ -462,7 +467,16 @@ let at0=null;const show=id=>{const S=['home','read','edit'],from=at0,el=$('#'+id
   if(!from||from===id||!el.animate)return;const x=calm()?0:S.indexOf(id)>S.indexOf(from)?36:-36;
   el.animate([{opacity:0,transform:`translateX(${x}px)`},{opacity:1,transform:'none'}],{duration:360,easing:'cubic-bezier(.22,1,.36,1)'})};
 /* Blød overgang mellem to billeder af skærmen, hvor browseren kan */
-const soft=f=>{if(!document.startViewTransition||document.hidden||document.querySelector('dialog[open]'))return f();const v=document.startViewTransition(f);v.ready.catch(()=>{});v.finished.catch(()=>{})};
+/* Overtoning: et stillbillede af den gamle skærm toner ud over den nye. Ikke startViewTransition: WebKit lukker siden, hvis iPad'en drejes imens */
+let ghost=null;const unghost=()=>{if(ghost){ghost.remove();ghost=null}};addEventListener('resize',unghost);
+const tokens=[...new Set([...document.styleSheets].flatMap(s=>[...s.cssRules]).filter(r=>r.selectorText===':root').flatMap(r=>[...r.style]).filter(n=>n.startsWith('--')))];
+const soft=f=>{unghost();const el=$('#'+(at0||'home'));if(calm()||document.hidden||document.querySelector('dialog[open]')||!el.animate)return f();
+  const g=el.cloneNode(true),cs=getComputedStyle(document.documentElement);for(const n of tokens)g.style.setProperty(n,cs.getPropertyValue(n));
+  g.style.color=getComputedStyle(el).color;g.classList.add('ghost');g.inert=true;g.setAttribute('aria-hidden','true');
+  const A=[...el.querySelectorAll('canvas')],B=[...g.querySelectorAll('canvas')];A.forEach((c,i)=>{const r=c.getBoundingClientRect();if(c.width&&r.bottom>0&&r.top<innerHeight&&r.right>0&&r.left<innerWidth)B[i].getContext('2d').drawImage(c,0,0)});
+  document.body.append(g);g.scrollTop=el.scrollTop;const s=el.querySelector('#stage'),t=g.querySelector('#stage');if(s)t.scrollTop=s.scrollTop;
+  ghost=g;const go=()=>{if(ghost!==g)return;const a=g.animate([{opacity:1},{opacity:0}],{duration:380,easing:'ease',fill:'forwards'});a.onfinish=a.oncancel=()=>{g.remove();if(ghost===g)ghost=null}};
+  let r;try{r=f()}catch(e){unghost();throw e}if(r&&r.then)r.then(go,unghost);else go();return r};
 let tt;function toast(m,ms=4500){const D=document.querySelector('dialog[open]');(D||document.body).append($('#toast'));$('#toast').textContent=m;$('#toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('#toast').hidden=true,ms)}
 function ask(h,p,ok,alt){const d=$('#ask');d.querySelector('h2').textContent=h;d.querySelector('p').textContent=p;d.querySelector('.main').textContent=ok;const z=d.querySelector('[value="2"]');z.textContent=alt||'';z.hidden=!alt;d.classList.toggle('three',!!alt);d.returnValue='0';d.showModal();
   return new Promise(r=>d.addEventListener('close',()=>r(d.returnValue==='1'?true:d.returnValue==='2'?'2':false),{once:true}))}
@@ -519,18 +533,20 @@ const ori=()=>innerWidth>innerHeight?'land':'port';
 const size=()=>pref('size.'+ori())||(Math.min(innerWidth,innerHeight)<600?22:32);
 function load(s){closePdf();cur=s;leaf=!!(s.scan||s.leaf);try{word=openDoc(s)}catch(e){toast('Prædikenen kunne ikke åbnes.');return}
   anchor=s.pos||{p:0,o:0};read()}
+/* Tvungne linjeskift midt i en sætning ville stoppe linjen før kanten. Vers og nye sætninger beholder deres linjer. Tegnene tæller det samme */
+const flat=v=>{const t=v.text;if(!t.includes('\n'))return v;let i=0;return{...v,runs:v.runs.map(r=>({...r,s:[...r.s].map(c=>{const at=i;i+=c.length;return c==='\n'&&/^\s*\p{Ll}/u.test(t.slice(at+1))&&/[\p{L},;–-]\s*$/u.test(t.slice(0,at))&&t.slice(0,at).split('\n').pop().length>45?' ':c}).join('')}))}};
 function read(){show('read');if(Date.now()-told>12e3)$('#toast').hidden=true;$('#read').classList.remove('bare');
   const P=!!cur.pdf;$('#toedit').hidden=P;$('#mode').hidden=!P||cur.scan;$('#mode').textContent=leaf?'Vis tekst':'Vis sider';R.classList.toggle('leaves',leaf);
-  flow.replaceChildren(...leaf?[]:word.view().filter(v=>v.text.trim()).map(para));layout();lock()}
+  flow.replaceChildren(...leaf?[]:word.view().filter(v=>v.text.trim()).map(flat).map(para));layout();lock()}
 /* Find siden for et sted i teksten */
 function spot(el,o){const w=document.createTreeWalker(el,4);let n,last;while(n=w.nextNode()){last=n;if(o<n.length)return[n,o];o-=n.length}return last?[last,Math.max(0,last.length-1)]:null}
 function charAt(el,o){const s=spot(el,o);if(!s)return el.getBoundingClientRect();const r=document.createRange();r.setStart(s[0],s[1]);r.setEnd(s[0],Math.min(s[0].length,s[1]+1));
   const rs=r.getClientRects(),b=rs[rs.length-1]||el.getBoundingClientRect();return b}
 const pageAt=(el,o)=>Math.max(0,Math.floor((charAt(el,o).left-flow.getBoundingClientRect().left+2)/step));
-function layout(){if($('#read').hidden)return;mark();roll=pref('rul')===true;laidW=innerWidth;R.classList.toggle('roll',roll);const f=size(),W0=innerWidth,side=leaf?14:W0<620?22:Math.max(56,W0*.075),w=Math.floor(leaf?W0-2*side:Math.min(W0-2*side,f*33)),gap=W0-w;dn=null;
+function layout(){if($('#read').hidden)return;mark();roll=pref('rul')===true;laidW=innerWidth;R.classList.toggle('roll',roll);const f=size(),W0=innerWidth,side=leaf?14:W0<620?16:28,w=Math.floor(W0-2*side),gap=W0-w;dn=null;
   flow.classList.add('still');const read=$('#read'),cs=getComputedStyle(read),h=read.clientHeight-read.firstElementChild.offsetHeight-read.lastElementChild.offsetHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);
   stage.style.width=W0+'px';flow.style.marginLeft=Math.floor(gap/2)+'px';stage.style.height=h+'px';
-  Object.assign(flow.style,{fontSize:f+'px',width:w+'px',height:h+'px',columnWidth:w+'px',columnGap:gap+'px'});step=w+gap;$('#minus').disabled=f<=16;$('#plus').disabled=f>=80;flow.style.transitionDuration='';
+  Object.assign(flow.style,{fontSize:f+'px',width:w+'px',height:h+'px',columnWidth:w+'px',columnGap:gap+'px'});flow.style.setProperty('--f',f+'px');step=w+gap;$('#minus').disabled=f<=16;$('#plus').disabled=f>=80;flow.style.transitionDuration='';
   if(roll){Object.assign(flow.style,{height:'auto',columnWidth:'auto',columnGap:'normal',paddingBottom:leaf?0:Math.round(h*.4)+'px'});
     if(leaf){inkNo++;pages=cur.sider;leaves(w,h);const a=cur.dim,s=cur;[...flow.children].forEach((e,i)=>e.style.height=Math.round(Math.min(w,1100)/(a?a[i]:.707))+20+'px');
       if(!a)dims(s).then(()=>{if(cur===s)layout()}).catch(()=>toast('Siden kunne ikke vises.'))}
