@@ -2,7 +2,7 @@
 <html lang="da" data-theme="light">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-PI9dIqLOrTDfasLKQHYYNKHk/quHZglO8c4z/ZTg00g=' 'sha256-RkB5MCgXfcWzbu6dBIJtlLLYH4IAwhXwTlrYWP4ORns=' 'sha256-8SB8e3cw0BONR/RkmMj8+/Vdz9Cpx2rq+jycHYsKvGA=' 'sha256-KTlOVG1ep5VCUz3vk+4iXhLruabYEs9cAxc8qQUzDj0=' 'sha256-vYiAUXiibHKduMAQeltjDLkA7AcPTYx1KaPkVTCv1B0=' 'sha256-ROxvARAn7nd5E4a2bBSHal/CniC/BDPAfGcm//chK3I=' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; font-src data:; img-src data: 'self'; connect-src 'none'; worker-src 'self'; manifest-src 'self'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ttXXhQro7DYG5tv0LQT4YDmnlrezjXa6t/MPk99VokU=' 'sha256-E/RsS0yG/u/le7XTc2XL5TdIDeK3cJ9cSCGEm6h10vM=' 'sha256-8SB8e3cw0BONR/RkmMj8+/Vdz9Cpx2rq+jycHYsKvGA=' 'sha256-KTlOVG1ep5VCUz3vk+4iXhLruabYEs9cAxc8qQUzDj0=' 'sha256-vYiAUXiibHKduMAQeltjDLkA7AcPTYx1KaPkVTCv1B0=' 'sha256-ROxvARAn7nd5E4a2bBSHal/CniC/BDPAfGcm//chK3I=' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; font-src data:; img-src data: 'self'; connect-src 'none'; worker-src 'self'; manifest-src 'self'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -289,9 +289,9 @@ dialog{max-height:calc(100dvh - 2*max(12px,env(safe-area-inset-top),env(safe-are
   .wrap{padding-top:28px}#empty{padding-top:0;min-height:0}#empty>:first-child{width:64px!important;height:64px!important;border-radius:15px!important;margin-bottom:10px!important}#empty .main{min-height:50px}#empty h1{font-size:26px;margin:0 0 4px}#empty p{margin:0 auto 12px}}
 /* Sidetal og beregnet læsetid */
 .where{display:flex;flex-direction:column;align-items:flex-end;gap:1px;line-height:1.2;white-space:nowrap}.where #page{margin:0}#rt{font-size:13px;color:var(--soft);font-variant-numeric:tabular-nums}#rt:empty{display:none}
-#edge{position:fixed;top:0;left:0;right:0;height:max(12px,env(safe-area-inset-top));z-index:10;pointer-events:none;background-color:var(--home)}@media(max-height:480px){#edge{display:none}}body:has(#edit.kb:not([hidden])) #edge{display:none}
+#edge{display:none}@media(max-device-width:599px){#edge{display:block;position:fixed;top:0;left:0;right:0;height:max(12px,env(safe-area-inset-top));z-index:10;pointer-events:none;background-color:var(--home)}}@media(max-height:480px){#edge{display:none}}body:has(#edit.kb:not([hidden])) #edge{display:none}
 </style>
-<script>try{const k=JSON.parse(localStorage.getItem('ts.theme'));if(['light','paper','dark'].includes(k)){const d=document.documentElement;d.dataset.theme=k;document.querySelector('meta[name=theme-color]').content=getComputedStyle(d).getPropertyValue('--home').trim();d.style.backgroundColor='var(--home)'}}catch(e){}</script>
+<script>try{const k=Math.min(screen.width,screen.height)<600&&JSON.parse(localStorage.getItem('ts.theme'));if(['light','paper','dark'].includes(k)){const d=document.documentElement;d.dataset.theme=k;document.querySelector('meta[name=theme-color]').content=getComputedStyle(d).getPropertyValue('--home').trim();d.style.backgroundColor='var(--home)'}}catch(e){}</script>
 </head>
 <body><div id="edge" aria-hidden="true"></div>
 <main id="home" class="screen"><div class="wrap">
@@ -935,13 +935,16 @@ theme(pref('theme')||'light');tick();home();
 /* Vis intet, hvis en fremmed side har lagt appen ind i sin egen */
 if(top!==self)document.documentElement.replaceChildren();else (()=>{const home=navigator.standalone===true||matchMedia('(display-mode:standalone)').matches,touch=navigator.maxTouchPoints>1;
 /* Linjen ved kameraet følger den skærm, der vises. Ældre iOS læser theme-color, nyere aflæser farven på det, der ligger fast øverst */
+if(Math.min(screen.width,screen.height)>=600){ // iPad og computer: den enkle metode, som iPad'en følger
+  document.querySelector('#edge').remove();const m=document.querySelector('meta[name=theme-color]'),paint=()=>{m.content=getComputedStyle(document.body).backgroundColor};paint();new MutationObserver(paint).observe(document.documentElement,{attributeFilter:['data-theme']});
+}else{ // iPhone
 const edge=document.querySelector('#edge'),meta=document.querySelector('meta[name=theme-color]'),hex=c=>'#'+(c.match(/\d+/g)||[]).slice(0,3).map(n=>(+n).toString(16).padStart(2,'0')).join('');let again,turnNo=0;
 /* Et kort skift til en ugyldig værdi og tilbage får nyere iOS til at aflæse farven igen */
 const paint=()=>{const no=++turnNo,s=document.querySelector('.screen:not([hidden]):not(.ghost)')||document.body,c=getComputedStyle(s).backgroundColor,h=hex(c);
   edge.style.backgroundColor=document.documentElement.style.backgroundColor=document.body.style.backgroundColor=c;meta.content=h;
   requestAnimationFrame(()=>{if(no!==turnNo)return;meta.content=h+'fe';requestAnimationFrame(()=>{if(no===turnNo)meta.content=h})})};
 const both=()=>{paint();clearTimeout(again);again=setTimeout(paint,480)};paint();const look=new MutationObserver(both);look.observe(document.documentElement,{attributeFilter:['data-theme']});
-document.querySelectorAll('.screen').forEach(s=>look.observe(s,{attributeFilter:['hidden']}));addEventListener('pageshow',both);document.addEventListener('visibilitychange',()=>{if(!document.hidden)both()});
+document.querySelectorAll('.screen').forEach(s=>look.observe(s,{attributeFilter:['hidden']}));addEventListener('pageshow',both);document.addEventListener('visibilitychange',()=>{if(!document.hidden)both()});}
 if(touch&&!home)document.querySelector('#empty p').textContent='Tryk på Del i Safari, og vælg »Føj til hjemmeskærm«. Åbn så Talerstolen fra ikonet, og hent dine prædikener dér.';
 if('serviceWorker' in navigator){const first=!navigator.serviceWorker.controller;
   navigator.serviceWorker.register('./sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{if(first&&(home||!touch))toast('Talerstolen er nu klar til brug uden internet.')}).catch(()=>{if(first)toast('Talerstolen kan ikke bruges uden internet endnu. Åbn den igen, når du har forbindelse.',8000)})}})();
